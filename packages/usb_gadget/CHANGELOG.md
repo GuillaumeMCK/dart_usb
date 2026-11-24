@@ -3,6 +3,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
+## Unreleased
+### Fixed
+- The native library builds for Android. usb-gadget 1.3 refuses targets
+  other than `target_os = "linux"` and uses the Linux-only
+  `std::os::linux` metadata API; a vendored copy
+  (`rust/vendor/usb-gadget`) accepts Android and uses
+  `std::os::unix::fs::MetadataExt::rdev` instead.
+
 ## 2.0.0
 A rewrite: usb_gadget now bridges the Rust
 [usb-gadget](https://github.com/surban/usb-gadget) crate instead of

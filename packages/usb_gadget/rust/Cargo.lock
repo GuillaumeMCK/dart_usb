@@ -790,8 +790,6 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 [[package]]
 name = "usb-gadget"
 version = "1.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b746b0423a01aee8405419503251eccdcfa6886417b598ca4165bde48c967d2b"
 dependencies = [
  "bitflags",
  "byteorder",
