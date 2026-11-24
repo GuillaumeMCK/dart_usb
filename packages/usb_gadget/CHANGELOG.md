@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
-## Unreleased
+## 2.0.1
 ### Fixed
 - The native library builds for Android. usb-gadget 1.3 refuses targets
   other than `target_os = "linux"` and uses the Linux-only
