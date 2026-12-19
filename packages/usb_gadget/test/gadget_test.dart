@@ -571,7 +571,7 @@ void main() async {
       );
       final (_, device) = await _connect(udc!, [hid]);
       await hid.awaitState(.enabled, timeout: const Duration(seconds: 5));
-      final interface = await device.claimInterface(0);
+      final interface = await device.detachAndClaimInterface(0);
       final read = await interface.controlIn(
         ControlIn(
           type: .standard,
@@ -616,7 +616,7 @@ void main() async {
       final pad = _Pad();
       final (gadget, device) = await _connect(udc!, [pad]);
       await pad.awaitState(.enabled, timeout: const Duration(seconds: 5));
-      final interface = await device.claimInterface(0);
+      final interface = await device.detachAndClaimInterface(0);
       final reports = interface.endpointIn(
         interface.descriptor!.endpoints.single.address.value,
       );
