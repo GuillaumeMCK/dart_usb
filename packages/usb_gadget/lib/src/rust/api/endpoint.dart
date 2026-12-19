@@ -18,9 +18,6 @@ abstract class EndpointReceiver implements RustOpaqueInterface {
   /// Clears a stall.
   Future<void> clearHalt();
 
-  /// Discards bytes received but not yet read.
-  Future<void> discardFifo();
-
   /// Stalls the endpoint.
   Future<void> halt();
 
@@ -38,9 +35,6 @@ abstract class EndpointReceiver implements RustOpaqueInterface {
   /// timeout leaves queued buffers in place for the next call;
   /// cancellation cancels them.
   Future<Uint8List> receive(int capacity, bool fillQueue, Duration? timeout);
-
-  /// Bytes received but not yet read.
-  Future<int> unclaimedFifo();
 }
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EndpointSender>>
@@ -50,9 +44,6 @@ abstract class EndpointSender implements RustOpaqueInterface {
 
   /// Clears a stall.
   Future<void> clearHalt();
-
-  /// Discards bytes written but not yet sent.
-  Future<void> discardFifo();
 
   /// Waits up to [timeout] for every queued transfer to complete. On
   /// timeout or cancellation the queued transfers are cancelled.
@@ -70,7 +61,4 @@ abstract class EndpointSender implements RustOpaqueInterface {
   /// Queues [data] for sending, first waiting up to [timeout] for queue
   /// space. Completion is reported by [flush].
   Future<void> send(List<int> data, Duration? timeout);
-
-  /// Bytes written but not yet sent by the controller.
-  Future<int> unclaimedFifo();
 }

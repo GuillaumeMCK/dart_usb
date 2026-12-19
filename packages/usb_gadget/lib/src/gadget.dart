@@ -214,7 +214,7 @@ final class Gadget({
   /// is killed, [restoreBorrowed] gives it back, as does the next [borrow].
   ///
   /// The system must leave the gadget alone meanwhile. Throws an
-  /// `invalidInput` [GadgetException] with [osDescriptor], [webUsb], or fewer
+  /// `invalidInput` `GadgetException` with [osDescriptor], [webUsb], or fewer
   /// [configs] than the gadget has.
   Future<RegisteredGadget> borrow(
     String name, {
