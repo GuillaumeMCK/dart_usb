@@ -35,7 +35,6 @@ Future<(Gadget, host.Device)> _connect(
   Udc udc,
   List<GadgetFunction> functions,
 ) async {
-  final usb = await host.Usb.initialize();
   final gadget = Gadget(
     id: _id,
     strings: {
@@ -53,13 +52,19 @@ Future<(Gadget, host.Device)> _connect(
     .configured,
     timeout: const Duration(seconds: 10),
   );
+  return (gadget, await _openDevice());
+}
+
+/// Opens the test gadget from the host side, once the host sees it.
+Future<host.Device> _openDevice() async {
+  final usb = await host.Usb.initialize();
   final selector = host.DeviceSelector(
     vendorId: _id.vendor,
     productId: _id.product,
   );
   for (var attempt = 0; attempt < 50; attempt++) {
     if (await usb.findDevice([selector]) case final info?) {
-      return (gadget, await info.open());
+      return info.open();
     }
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
@@ -77,6 +82,71 @@ Future<void> _needsDriver(Future<void> Function() body) async {
     }
     rethrow;
   }
+}
+
+/// Creates a gadget the way Android does: `g1`, with the configuration `b.1`
+/// and its functions linked as `f1`, `f2`.
+Directory _androidGadget(Udc udc) {
+  final g1 = Directory('/sys/kernel/config/usb_gadget/g1')..createSync();
+  for (final path in [
+    'strings/0x409',
+    'configs/b.1',
+    'configs/b.1/strings/0x409',
+    'functions/acm.gs0',
+    'functions/acm.gs1',
+  ]) {
+    Directory('${g1.path}/$path').createSync();
+  }
+  for (final (path, value) in _androidAttributes) {
+    File('${g1.path}/$path').writeAsStringSync(value);
+  }
+  for (final (link, function) in [('f1', 'acm.gs1'), ('f2', 'acm.gs0')]) {
+    Link('${g1.path}/configs/b.1/$link')
+        .createSync('${g1.path}/functions/$function');
+  }
+  File('${g1.path}/UDC').writeAsStringSync(udc.name);
+  addTearDown(() async {
+    for (final gadget in await RegisteredGadget.all()) {
+      if (gadget.name == 'g1') await gadget.remove();
+    }
+  });
+  return g1;
+}
+
+const _androidAttributes = [
+  ('idVendor', '0x22d9'),
+  ('idProduct', '0x2765'),
+  ('strings/0x409/manufacturer', 'OnePlus'),
+  ('strings/0x409/product', 'Phone'),
+  ('configs/b.1/MaxPower', '500'),
+  ('configs/b.1/strings/0x409/configuration', 'mtp_adb'),
+];
+
+void _expectAndroidGadget(Directory g1, Udc udc) {
+  String read(String path) =>
+      File('${g1.path}/$path').readAsStringSync().trim();
+  for (final (path, value) in _androidAttributes) {
+    expect(read(path), value, reason: path);
+  }
+  expect(read('UDC'), udc.name);
+  expect(
+    {
+      for (final link in Directory(
+        '${g1.path}/configs/b.1',
+      ).listSync(followLinks: false).whereType<Link>())
+        link.path.split('/').last: link
+            .resolveSymbolicLinksSync()
+            .split('/')
+            .last,
+    },
+    {'f1': 'acm.gs1', 'f2': 'acm.gs0'},
+  );
+  expect(
+    Directory('${g1.path}/functions')
+        .listSync()
+        .map((function) => function.path.split('/').last),
+    unorderedEquals(['acm.gs0', 'acm.gs1']),
+  );
 }
 
 void main() async {
@@ -335,6 +405,95 @@ void main() async {
     });
   });
 
+  group('borrowed gadget', skip: skip, () {
+    late Directory temp;
+    late String backup;
+
+    setUp(() {
+      temp = Directory.systemTemp.createTempSync('usb_gadget');
+      backup = '${temp.path}/g1';
+    });
+    tearDown(() => temp.deleteSync(recursive: true));
+
+    test('works in place of the other, which is then given back', () async {
+      final g1 = _androidGadget(udc!);
+      final echo = _Echo();
+      final gadget = Gadget(
+        id: _id,
+        strings: {
+          .enUS: const GadgetStrings(
+            manufacturer: 'usb_gadget',
+            product: 'Test',
+            serialNumber: 'T1',
+          ),
+        },
+        configs: [
+          Config(description: 'Test', functions: [echo]),
+        ],
+      );
+      await gadget.borrow('g1', backup: backup, udc: udc);
+      addTearDown(gadget.remove);
+      expect(File(backup).existsSync(), isTrue);
+
+      await echo.awaitState(.enabled, timeout: const Duration(seconds: 10));
+      final device = await _openDevice();
+      expect(device.activeConfiguration().altSettings, hasLength(1));
+      final interface = await device.claimInterface(0);
+      final payload = Uint8List.fromList([1, 2, 3]);
+      expect(await _roundTrip(interface, payload), payload);
+
+      await gadget.remove();
+      _expectAndroidGadget(g1, udc);
+      expect(File(backup).existsSync(), isFalse);
+    });
+
+    test('is given back after the borrower is killed', () async {
+      final g1 = _androidGadget(udc!);
+      final borrower = await Process.start(Platform.resolvedExecutable, [
+        'run',
+        'test/borrower.dart',
+        backup,
+        udc.name,
+      ]);
+      addTearDown(() => borrower.kill(.sigkill));
+      final errors = borrower.stderr.transform(systemEncoding.decoder).join();
+      final borrowed = await borrower.stdout
+          .transform(systemEncoding.decoder)
+          .any((output) => output.contains('borrowed'));
+      if (!borrowed) fail('not borrowed: ${await errors}');
+      final pid = int.parse(File('$backup.pid').readAsStringSync());
+      Process.killPid(pid, .sigkill);
+      await borrower.exitCode;
+      expect(File('${g1.path}/idVendor').readAsStringSync().trim(), '0x1209');
+
+      expect(await Gadget.restoreBorrowed(backup), isTrue);
+      _expectAndroidGadget(g1, udc);
+      expect(await Gadget.restoreBorrowed(backup), isFalse);
+    });
+
+    test('is left as it was if it cannot be borrowed', () async {
+      final g1 = _androidGadget(udc!);
+      final gadget = Gadget(
+        id: _id,
+        osDescriptor: const OsDescriptor(),
+        configs: [
+          Config(functions: [_Echo()]),
+        ],
+      );
+      await expectLater(
+        gadget.borrow('g1', backup: backup, udc: udc),
+        throwsA(
+          isA<GadgetException>().having(
+            (e) => e.kind,
+            'kind',
+            GadgetErrorKind.invalidInput,
+          ),
+        ),
+      );
+      _expectAndroidGadget(g1, udc);
+    });
+  });
+
   group('custom function lifecycle', skip: skip, () {
     test('a paused stream holds the host off', () async {
       final function = CustomFunction(
@@ -412,7 +571,7 @@ void main() async {
       );
       final (_, device) = await _connect(udc!, [hid]);
       await hid.awaitState(.enabled, timeout: const Duration(seconds: 5));
-      final interface = await device.claimInterface(0);
+      final interface = await device.detachAndClaimInterface(0);
       final read = await interface.controlIn(
         ControlIn(
           type: .standard,
@@ -457,7 +616,7 @@ void main() async {
       final pad = _Pad();
       final (gadget, device) = await _connect(udc!, [pad]);
       await pad.awaitState(.enabled, timeout: const Duration(seconds: 5));
-      final interface = await device.claimInterface(0);
+      final interface = await device.detachAndClaimInterface(0);
       final reports = interface.endpointIn(
         interface.descriptor!.endpoints.single.address.value,
       );

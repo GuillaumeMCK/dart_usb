@@ -85,16 +85,6 @@ impl EndpointSender {
     pub fn real_address(&self) -> Result<u8, GadgetException> {
         Ok(self.inner.lock().control()?.real_address()?)
     }
-
-    /// Bytes written but not yet sent by the controller.
-    pub fn unclaimed_fifo(&self) -> Result<u32, GadgetException> {
-        Ok(self.inner.lock().control()?.unclaimed_fifo()? as u32)
-    }
-
-    /// Discards bytes written but not yet sent.
-    pub fn discard_fifo(&self) -> Result<(), GadgetException> {
-        Ok(self.inner.lock().control()?.discard_fifo()?)
-    }
 }
 
 /// The host-to-device side of an OUT endpoint.
@@ -179,15 +169,5 @@ impl EndpointReceiver {
     /// The endpoint address the host sees.
     pub fn real_address(&self) -> Result<u8, GadgetException> {
         Ok(self.inner.lock().control()?.real_address()?)
-    }
-
-    /// Bytes received but not yet read.
-    pub fn unclaimed_fifo(&self) -> Result<u32, GadgetException> {
-        Ok(self.inner.lock().control()?.unclaimed_fifo()? as u32)
-    }
-
-    /// Discards bytes received but not yet read.
-    pub fn discard_fifo(&self) -> Result<(), GadgetException> {
-        Ok(self.inner.lock().control()?.discard_fifo()?)
     }
 }

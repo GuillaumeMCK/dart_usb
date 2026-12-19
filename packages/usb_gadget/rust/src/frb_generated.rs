@@ -44,7 +44,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1391380530;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1501363488;
 
 // Section: executor
 
@@ -777,56 +777,6 @@ fn wire__crate__api__endpoint__EndpointReceiver_clear_halt_impl(
         },
     )
 }
-fn wire__crate__api__endpoint__EndpointReceiver_discard_fifo_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "EndpointReceiver_discard_fifo",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EndpointReceiver>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::api::error::GadgetException>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        crate::api::endpoint::EndpointReceiver::discard_fifo(&*api_that_guard)?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__endpoint__EndpointReceiver_halt_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1033,56 +983,6 @@ fn wire__crate__api__endpoint__EndpointReceiver_receive_impl(
         },
     )
 }
-fn wire__crate__api__endpoint__EndpointReceiver_unclaimed_fifo_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "EndpointReceiver_unclaimed_fifo",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EndpointReceiver>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::api::error::GadgetException>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        crate::api::endpoint::EndpointReceiver::unclaimed_fifo(&*api_that_guard)?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 fn wire__crate__api__endpoint__EndpointSender_cancel_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1175,56 +1075,6 @@ fn wire__crate__api__endpoint__EndpointSender_clear_halt_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::endpoint::EndpointSender::clear_halt(&*api_that_guard)?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__endpoint__EndpointSender_discard_fifo_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "EndpointSender_discard_fifo",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EndpointSender>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::api::error::GadgetException>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        crate::api::endpoint::EndpointSender::discard_fifo(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1480,56 +1330,6 @@ fn wire__crate__api__endpoint__EndpointSender_send_impl(
                         api_data,
                         api_timeout,
                     )?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__endpoint__EndpointSender_unclaimed_fifo_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "EndpointSender_unclaimed_fifo",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_that = <RustOpaqueMoi<
-                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<EndpointSender>,
-            >>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::api::error::GadgetException>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
-                        }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok =
-                        crate::api::endpoint::EndpointSender::unclaimed_fifo(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -3278,6 +3078,42 @@ fn wire__crate__api__udc__Udc_state_impl(
         },
     )
 }
+fn wire__crate__api__gadget__borrow_gadget_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "borrow_gadget",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_spec = <crate::api::gadget::GadgetSpec>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_backup = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::error::GadgetException>((move || {
+                    let output_ok =
+                        crate::api::gadget::borrow_gadget(api_spec, api_name, api_backup)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__udc__default_udc_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3429,6 +3265,39 @@ fn wire__crate__api__gadget__remove_all_gadgets_impl(
             move |context| {
                 transform_result_sse::<_, crate::api::error::GadgetException>((move || {
                     let output_ok = crate::api::gadget::remove_all_gadgets()?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__gadget__restore_borrowed_gadget_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "restore_borrowed_gadget",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_backup = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::error::GadgetException>((move || {
+                    let output_ok = crate::api::gadget::restore_borrowed_gadget(api_backup)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -4866,120 +4735,103 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__endpoint__EndpointReceiver_discard_fifo_impl(
+        16 => wire__crate__api__endpoint__EndpointReceiver_halt_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__endpoint__EndpointReceiver_halt_impl(
+        17 => wire__crate__api__endpoint__EndpointReceiver_max_packet_size_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__endpoint__EndpointReceiver_max_packet_size_impl(
+        18 => wire__crate__api__endpoint__EndpointReceiver_real_address_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__endpoint__EndpointReceiver_real_address_impl(
+        19 => wire__crate__api__endpoint__EndpointReceiver_receive_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__endpoint__EndpointReceiver_receive_impl(
+        21 => wire__crate__api__endpoint__EndpointSender_clear_halt_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__endpoint__EndpointReceiver_unclaimed_fifo_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        23 => wire__crate__api__endpoint__EndpointSender_clear_halt_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        24 => wire__crate__api__endpoint__EndpointSender_discard_fifo_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        25 => {
+        22 => {
             wire__crate__api__endpoint__EndpointSender_flush_impl(port, ptr, rust_vec_len, data_len)
         }
-        26 => {
+        23 => {
             wire__crate__api__endpoint__EndpointSender_halt_impl(port, ptr, rust_vec_len, data_len)
         }
-        27 => wire__crate__api__endpoint__EndpointSender_max_packet_size_impl(
+        24 => wire__crate__api__endpoint__EndpointSender_max_packet_size_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__endpoint__EndpointSender_real_address_impl(
+        25 => wire__crate__api__endpoint__EndpointSender_real_address_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => {
+        26 => {
             wire__crate__api__endpoint__EndpointSender_send_impl(port, ptr, rust_vec_len, data_len)
         }
-        30 => wire__crate__api__endpoint__EndpointSender_unclaimed_fifo_impl(
+        30 => wire__crate__api__function__KernelFunction_force_eject_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__function__KernelFunction_force_eject_impl(
+        42 => wire__crate__api__function__KernelFunction_property_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__function__KernelFunction_property_impl(
+        44 => wire__crate__api__function__KernelFunction_set_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__function__KernelFunction_set_file_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        52 => {
+        48 => {
             wire__crate__api__gadget__RegisteredGadget_bind_impl(port, ptr, rust_vec_len, data_len)
         }
-        58 => wire__crate__api__gadget__RegisteredGadget_remove_impl(
+        54 => wire__crate__api__gadget__RegisteredGadget_remove_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => wire__crate__api__gadget__RegisteredGadget_unbind_impl(
+        56 => wire__crate__api__gadget__RegisteredGadget_unbind_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__udc__Udc_set_soft_connect_impl(port, ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__udc__Udc_start_srp_impl(port, ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
-        73 => wire__crate__api__gadget__register_gadget_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__gadget__remove_all_gadgets_impl(port, ptr, rust_vec_len, data_len),
-        77 => wire__crate__api__gadget__unbind_all_gadgets_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__udc__Udc_set_soft_connect_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__udc__Udc_start_srp_impl(port, ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__gadget__borrow_gadget_impl(port, ptr, rust_vec_len, data_len),
+        69 => wire__crate__api__init_app_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__gadget__register_gadget_impl(port, ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__gadget__remove_all_gadgets_impl(port, ptr, rust_vec_len, data_len),
+        73 => wire__crate__api__gadget__restore_borrowed_gadget_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        75 => wire__crate__api__gadget__unbind_all_gadgets_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -5012,66 +4864,66 @@ fn pde_ffi_dispatcher_sync_impl(
             wire__crate__api__custom__CustomFunction_take_sender_impl(ptr, rust_vec_len, data_len)
         }
         14 => wire__crate__api__endpoint__EndpointReceiver_cancel_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__endpoint__EndpointSender_cancel_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__function__KernelFunction_audio_impl(ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__function__KernelFunction_device_address_impl(
+        20 => wire__crate__api__endpoint__EndpointSender_cancel_impl(ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__function__KernelFunction_audio_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__function__KernelFunction_device_address_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => {
+        29 => {
             wire__crate__api__function__KernelFunction_device_path_impl(ptr, rust_vec_len, data_len)
         }
-        35 => wire__crate__api__function__KernelFunction_handle_impl(ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__function__KernelFunction_hid_impl(ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__function__KernelFunction_host_address_impl(
+        31 => wire__crate__api__function__KernelFunction_handle_impl(ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__function__KernelFunction_hid_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__function__KernelFunction_host_address_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__function__KernelFunction_interface_name_impl(
+        34 => wire__crate__api__function__KernelFunction_interface_name_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__function__KernelFunction_loopback_impl(ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__function__KernelFunction_mass_storage_impl(
+        35 => wire__crate__api__function__KernelFunction_loopback_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__function__KernelFunction_mass_storage_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__function__KernelFunction_midi_impl(ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__function__KernelFunction_net_impl(ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__function__KernelFunction_other_impl(ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__function__KernelFunction_path_impl(ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__function__KernelFunction_printer_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__function__KernelFunction_serial_impl(ptr, rust_vec_len, data_len),
-        49 => {
+        37 => wire__crate__api__function__KernelFunction_midi_impl(ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__function__KernelFunction_net_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__function__KernelFunction_other_impl(ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__function__KernelFunction_path_impl(ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__function__KernelFunction_printer_impl(ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__function__KernelFunction_serial_impl(ptr, rust_vec_len, data_len),
+        45 => {
             wire__crate__api__function__KernelFunction_source_sink_impl(ptr, rust_vec_len, data_len)
         }
-        50 => wire__crate__api__function__KernelFunction_state_impl(ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__function__KernelFunction_video_impl(ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__gadget__RegisteredGadget_detach_impl(ptr, rust_vec_len, data_len),
-        54 => {
+        46 => wire__crate__api__function__KernelFunction_state_impl(ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__function__KernelFunction_video_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__gadget__RegisteredGadget_detach_impl(ptr, rust_vec_len, data_len),
+        50 => {
             wire__crate__api__gadget__RegisteredGadget_functions_impl(ptr, rust_vec_len, data_len)
         }
-        55 => {
+        51 => {
             wire__crate__api__gadget__RegisteredGadget_is_attached_impl(ptr, rust_vec_len, data_len)
         }
-        56 => wire__crate__api__gadget__RegisteredGadget_name_impl(ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__gadget__RegisteredGadget_path_impl(ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__gadget__RegisteredGadget_udc_impl(ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__udc__Udc_driver_impl(ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__udc__Udc_function_impl(ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__udc__Udc_is_a_peripheral_impl(ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__udc__Udc_is_otg_impl(ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__udc__Udc_name_impl(ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__udc__Udc_raw_current_speed_impl(ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__udc__Udc_raw_max_speed_impl(ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__udc__Udc_state_impl(ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__udc__default_udc_impl(ptr, rust_vec_len, data_len),
-        74 => wire__crate__api__gadget__registered_gadgets_impl(ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__udc__udcs_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__gadget__RegisteredGadget_name_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__gadget__RegisteredGadget_path_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__gadget__RegisteredGadget_udc_impl(ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__udc__Udc_driver_impl(ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__udc__Udc_function_impl(ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__udc__Udc_is_a_peripheral_impl(ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__udc__Udc_is_otg_impl(ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__udc__Udc_name_impl(ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__udc__Udc_raw_current_speed_impl(ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__udc__Udc_raw_max_speed_impl(ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__udc__Udc_state_impl(ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__udc__default_udc_impl(ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__gadget__registered_gadgets_impl(ptr, rust_vec_len, data_len),
+        74 => wire__crate__api__udc__udcs_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

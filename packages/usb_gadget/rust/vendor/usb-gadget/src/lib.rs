@@ -71,6 +71,9 @@ pub mod function;
 
 mod ioctl;
 
+mod borrow;
+pub use borrow::restore as restore_borrowed;
+
 mod gadget;
 pub use gadget::*;
 
