@@ -201,8 +201,7 @@ CC_aarch64_unknown_linux_gnu=<linux cross C compiler> \
 
 The bridge builds for Android: usb-gadget 1.3 only compiles for
 `target_os = "linux"`, so `rust/vendor/usb-gadget` carries a copy patched to
-accept Android too (see its `ANDROID.patch.md`). Running a Dart program on a
-rooted phone is untested.
+accept Android too (see its `ANDROID.patch.md`). It needs a rooted phone.
 
 ## Credits
 

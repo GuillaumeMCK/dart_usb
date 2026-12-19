@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
-## Unreleased
+## 2.1.0
 ### Added
 - `Gadget.borrow()` binds a gadget in place of an existing one, such as
   Android's `g1`, and gives it back on `remove()`: some kernels refuse a
