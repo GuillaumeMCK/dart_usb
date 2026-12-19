@@ -4,8 +4,11 @@ name: usb_gadget end-to-end
 # virtme-ng VM, and talks to them with usb_host. Hosted runners have no
 # dummy_hcd, hence the VM; see packages/usb_gadget/tool/ci.
 
+# Only main's cache is shared with the other branches and pull requests, so
+# they reuse its kernel. GitHub deletes it after 7 days without a run.
 on:
   push:
+    branches: [main]
     paths:
       - packages/usb_gadget/**
       - packages/usb_host/**
@@ -13,6 +16,10 @@ on:
       - .github/workflows/usb_gadget.yml
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   KERNEL_VERSION: "7.2.10"
