@@ -18,6 +18,24 @@ import 'udc.dart';
 Future<RegisteredGadget> registerGadget({required GadgetSpec spec}) =>
     RustLib.instance.api.crateApiGadgetRegisterGadget(spec: spec);
 
+/// Registers the gadget in the existing one [name], without binding it, for
+/// kernels that refuse another gadget. Removing it gives [name] back as it
+/// was, which the file [backup] describes until then.
+Future<RegisteredGadget> borrowGadget({
+  required GadgetSpec spec,
+  required String name,
+  required String backup,
+}) => RustLib.instance.api.crateApiGadgetBorrowGadget(
+  spec: spec,
+  name: name,
+  backup: backup,
+);
+
+/// Gives back the gadget that a process killed since borrowed with [backup].
+/// Returns whether there was one.
+Future<bool> restoreBorrowedGadget({required String backup}) =>
+    RustLib.instance.api.crateApiGadgetRestoreBorrowedGadget(backup: backup);
+
 /// Every gadget in configfs, including ones registered by other programs.
 /// They are detached: disposing them doesn't remove them.
 List<RegisteredGadget> registeredGadgets() =>

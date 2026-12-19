@@ -144,6 +144,23 @@ pub fn register_gadget(spec: GadgetSpec) -> Result<RegisteredGadget, GadgetExcep
     Ok(RegisteredGadget(Mutex::new(Some(build(spec).register()?))))
 }
 
+/// Registers the gadget in the existing one [name], without binding it, for
+/// kernels that refuse another gadget. Removing it gives [name] back as it
+/// was, which the file [backup] describes until then.
+pub fn borrow_gadget(
+    spec: GadgetSpec,
+    name: String,
+    backup: String,
+) -> Result<RegisteredGadget, GadgetException> {
+    Ok(RegisteredGadget(Mutex::new(Some(build(spec).borrow(name, backup)?))))
+}
+
+/// Gives back the gadget that a process killed since borrowed with [backup].
+/// Returns whether there was one.
+pub fn restore_borrowed_gadget(backup: String) -> Result<bool, GadgetException> {
+    Ok(usb_gadget::restore_borrowed(backup)?)
+}
+
 /// A gadget created in configfs. It stays registered until [remove] is
 /// called, or until this object is disposed unless [detach] was called.
 #[frb(opaque)]

@@ -75,7 +75,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1391380530;
+  int get rustContentHash => 2057545142;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -345,6 +345,12 @@ abstract class RustLibApi extends BaseApi {
 
   UdcState crateApiUdcUdcState({required Udc that});
 
+  Future<RegisteredGadget> crateApiGadgetBorrowGadget({
+    required GadgetSpec spec,
+    required String name,
+    required String backup,
+  });
+
   Udc crateApiUdcDefaultUdc();
 
   Future<void> crateApiInitApp();
@@ -356,6 +362,8 @@ abstract class RustLibApi extends BaseApi {
   List<RegisteredGadget> crateApiGadgetRegisteredGadgets();
 
   Future<void> crateApiGadgetRemoveAllGadgets();
+
+  Future<bool> crateApiGadgetRestoreBorrowedGadget({required String backup});
 
   List<Udc> crateApiUdcUdcs();
 
@@ -2684,12 +2692,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "Udc_state", argNames: ["that"]);
 
   @override
+  Future<RegisteredGadget> crateApiGadgetBorrowGadget({
+    required GadgetSpec spec,
+    required String name,
+    required String backup,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_gadget_spec(spec, serializer);
+          sse_encode_String(name, serializer);
+          sse_encode_String(backup, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 71,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRegisteredGadget,
+          decodeErrorData: sse_decode_gadget_exception,
+        ),
+        constMeta: kCrateApiGadgetBorrowGadgetConstMeta,
+        argValues: [spec, name, backup],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiGadgetBorrowGadgetConstMeta => const TaskConstMeta(
+    debugName: "borrow_gadget",
+    argNames: ["spec", "name", "backup"],
+  );
+
+  @override
   Udc crateApiUdcDefaultUdc() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 71)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -2715,7 +2760,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 73,
             port: port_,
           );
         },
@@ -2745,7 +2790,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 74,
             port: port_,
           );
         },
@@ -2770,7 +2815,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 75)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -2796,7 +2841,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 76,
             port: port_,
           );
         },
@@ -2815,12 +2860,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "remove_all_gadgets", argNames: []);
 
   @override
+  Future<bool> crateApiGadgetRestoreBorrowedGadget({required String backup}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(backup, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 77,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: sse_decode_gadget_exception,
+        ),
+        constMeta: kCrateApiGadgetRestoreBorrowedGadgetConstMeta,
+        argValues: [backup],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiGadgetRestoreBorrowedGadgetConstMeta =>
+      const TaskConstMeta(
+        debugName: "restore_borrowed_gadget",
+        argNames: ["backup"],
+      );
+
+  @override
   List<Udc> crateApiUdcUdcs() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -2846,7 +2922,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 79,
             port: port_,
           );
         },

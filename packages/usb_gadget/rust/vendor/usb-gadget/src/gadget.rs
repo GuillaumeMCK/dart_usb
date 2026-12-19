@@ -14,6 +14,7 @@ use std::{
 };
 
 use crate::{
+    borrow::{self, Borrowed},
     configfs_dir, function,
     function::{
         util::{call_remove_handler, init_remove_handlers},
@@ -316,9 +317,16 @@ impl Config {
     fn register(
         &self, gadget_dir: &Path, idx: usize, func_dirs: &HashMap<function::Handle, PathBuf>,
     ) -> Result<PathBuf> {
-        let dir = gadget_dir.join("configs").join(format!("c.{idx}"));
-        log::debug!("creating config at {}", dir.display());
-        fs::create_dir(&dir)?;
+        // Only a borrowed gadget has one already.
+        let dir = match borrow::find_config(gadget_dir, idx)? {
+            Some(dir) => dir,
+            None => {
+                let dir = gadget_dir.join("configs").join(format!("c.{idx}"));
+                log::debug!("creating config at {}", dir.display());
+                fs::create_dir(&dir)?;
+                dir
+            }
+        };
 
         let mut attributes = 1 << 7;
         if self.self_powered {
@@ -332,8 +340,7 @@ impl Config {
         write_attr(&dir.join("MaxPower"), self.max_power.to_string())?;
 
         for (&lang, desc) in &self.description {
-            let lang_dir = dir.join("strings").join(hex_u16(lang.into()));
-            fs::create_dir(&lang_dir)?;
+            let lang_dir = create_lang_dir(&dir, lang)?;
             write_attr(&lang_dir.join("configuration"), desc)?;
         }
 
@@ -504,7 +511,7 @@ impl Gadget {
         log::debug!("registering gadget at {}", dir.display());
 
         // The gadget is removed when `reg` is dropped on failure, unless kept for debugging.
-        let mut reg = RegGadget { dir, attached: true, func_dirs: HashMap::new() };
+        let mut reg = RegGadget { dir, attached: true, func_dirs: HashMap::new(), borrowed: None };
         if let Err(err) = self.populate(&mut reg) {
             if self.keep_on_error {
                 log::warn!("keeping partially registered gadget at {} for debugging", reg.dir.display());
@@ -549,26 +556,14 @@ impl Gadget {
         }
 
         for (&lang, strs) in &self.strings {
-            let lang_dir = dir.join("strings").join(hex_u16(lang.into()));
-            fs::create_dir(&lang_dir)?;
+            let lang_dir = create_lang_dir(&dir, lang)?;
 
             write_attr(&lang_dir.join("manufacturer"), &strs.manufacturer)?;
             write_attr(&lang_dir.join("product"), &strs.product)?;
             write_attr(&lang_dir.join("serialnumber"), &strs.serial_number)?;
         }
 
-        let gadget_name = dir.file_name().unwrap().to_string_lossy();
-        let mut functions = Vec::new();
-        for func in self.configs.iter().flat_map(|c| &c.functions) {
-            if !functions.contains(&func) {
-                functions.push(func);
-            }
-        }
-        for (func_idx, &func) in functions.iter().enumerate() {
-            let func_dir = dir.join(
-                dir.join("functions")
-                    .join(format!("{}.{gadget_name}-{func_idx}", func.get().driver().to_string_lossy())),
-            );
+        for (func, func_dir) in self.function_dirs(&dir) {
             log::debug!("creating function at {}", func_dir.display());
             fs::create_dir(&func_dir)?;
 
@@ -602,6 +597,88 @@ impl Gadget {
         }
 
         Ok(())
+    }
+
+    /// Register this definition in the existing gadget `name`, for kernels that
+    /// refuse another one.
+    ///
+    /// The gadget is unbound, and its functions are unlinked but kept.
+    /// Removing the returned gadget gives it back as it was, bound again if it
+    /// was. Until then its original state is in the file `backup`: if this
+    /// process is killed, [`restore_borrowed`](crate::restore_borrowed) uses
+    /// it, as does the next `borrow`.
+    ///
+    /// Fails with [`ErrorKind::InvalidInput`] if the definition has an OS
+    /// descriptor or a WebUSB extension, or fewer configurations than the
+    /// gadget: they can't be borrowed.
+    #[must_use = "consumes the gadget"]
+    pub fn borrow(self, name: impl AsRef<OsStr>, backup: impl AsRef<Path>) -> Result<RegGadget> {
+        let dir = usb_gadget_dir()?.join(name.as_ref());
+        if !dir.is_dir() {
+            return Err(Error::new(ErrorKind::NotFound, format!("no USB gadget at {}", dir.display())));
+        }
+        // Repairs first: what follows looks at the gadget.
+        borrow::restore(&backup)?;
+        if self.os_descriptor.is_some() || self.web_usb.is_some() {
+            return Err(Error::new(ErrorKind::InvalidInput, "OS descriptors and WebUSB can't be borrowed"));
+        }
+        // The kernel refuses to bind a configuration without functions.
+        if self.configs.is_empty() || borrow::config_count(&dir)? > self.configs.len() {
+            return Err(Error::new(
+                ErrorKind::InvalidInput,
+                "USB gadget must have at least as many configurations as the borrowed one",
+            ));
+        }
+
+        log::debug!("borrowing gadget at {}", dir.display());
+        let borrowed = Borrowed::new(&dir, backup.as_ref(), self.created_dirs(&dir)?)?;
+        let mut reg = RegGadget { dir, attached: true, func_dirs: HashMap::new(), borrowed: Some(borrowed) };
+        self.populate(&mut reg)?; // Dropping `reg` gives it back.
+        Ok(reg)
+    }
+
+    /// The directories [`populate`](Self::populate) creates in the gadget at
+    /// `dir`, relative to it, parents first.
+    fn created_dirs(&self, dir: &Path) -> Result<Vec<PathBuf>> {
+        let mut created = Vec::new();
+        for &lang in self.strings.keys() {
+            if borrow::find_lang(dir, lang)?.is_none() {
+                created.push(Path::new("strings").join(hex_u16(lang.into())));
+            }
+        }
+        for func_dir in self.function_dirs(dir).into_iter().map(|(_, func_dir)| func_dir) {
+            created.push(Path::new("functions").join(func_dir.file_name().unwrap()));
+        }
+        for (idx, config) in self.configs.iter().enumerate() {
+            let config_dir = match borrow::find_config(dir, idx + 1)? {
+                Some(config_dir) => Path::new("configs").join(config_dir.file_name().unwrap()),
+                None => {
+                    let config_dir = Path::new("configs").join(format!("c.{}", idx + 1));
+                    created.push(config_dir.clone());
+                    config_dir
+                }
+            };
+            for &lang in config.description.keys() {
+                if borrow::find_lang(&dir.join(&config_dir), lang)?.is_none() {
+                    created.push(config_dir.join("strings").join(hex_u16(lang.into())));
+                }
+            }
+        }
+        Ok(created)
+    }
+
+    /// The functions of all configurations, each once, and their directories
+    /// in the gadget at `dir`.
+    fn function_dirs(&self, dir: &Path) -> Vec<(&Handle, PathBuf)> {
+        let gadget_name = dir.file_name().unwrap().to_string_lossy();
+        let mut functions: Vec<(&Handle, PathBuf)> = Vec::new();
+        for func in self.configs.iter().flat_map(|c| &c.functions) {
+            if !functions.iter().any(|(known, _)| *known == func) {
+                let name = format!("{}.{gadget_name}-{}", func.get().driver().to_string_lossy(), functions.len());
+                functions.push((func, dir.join("functions").join(name)));
+            }
+        }
+        functions
     }
 
     /// Register and bind USB gadget to a USB device controller (UDC).
@@ -664,6 +741,8 @@ pub struct RegGadget {
     dir: PathBuf,
     attached: bool,
     func_dirs: HashMap<Handle, PathBuf>,
+    /// What to put back, for a gadget that isn't ours to remove.
+    borrowed: Option<Borrowed>,
 }
 
 impl fmt::Debug for RegGadget {
@@ -761,7 +840,10 @@ impl RegGadget {
             func.get().dir().set_bound(false);
         }
 
-        remove_at(&self.dir)?;
+        match &self.borrowed {
+            Some(borrowed) => borrowed.give_back()?,
+            None => remove_at(&self.dir)?,
+        }
 
         for func in self.func_dirs.keys() {
             func.get().dir().reset_dir();
@@ -775,7 +857,8 @@ impl RegGadget {
         Ok(())
     }
 
-    /// Unbind from the UDC and remove the USB gadget.
+    /// Unbind from the UDC and remove the USB gadget, or give it back if it
+    /// was [borrowed](Gadget::borrow).
     pub fn remove(mut self) -> Result<()> {
         self.do_remove()
     }
@@ -789,6 +872,17 @@ impl Drop for RegGadget {
             }
         }
     }
+}
+
+/// Creates the directory for the strings of `dir`, a gadget or configuration,
+/// in `lang`, unless it has one, which only a borrowed gadget does.
+fn create_lang_dir(dir: &Path, lang: Language) -> Result<PathBuf> {
+    if let Some(lang_dir) = borrow::find_lang(dir, lang)? {
+        return Ok(lang_dir);
+    }
+    let lang_dir = dir.join("strings").join(hex_u16(lang.into()));
+    fs::create_dir(&lang_dir)?;
+    Ok(lang_dir)
 }
 
 /// Remove USB gadget at specified configfs gadget directory.
@@ -879,7 +973,12 @@ pub fn registered() -> Result<Vec<RegGadget>> {
     for gadget_dir in fs::read_dir(usb_gadget_dir)? {
         let Ok(gadget_dir) = gadget_dir else { continue };
         if gadget_dir.metadata()?.is_dir() {
-            gadgets.push(RegGadget { dir: gadget_dir.path(), attached: false, func_dirs: HashMap::new() });
+            gadgets.push(RegGadget {
+                dir: gadget_dir.path(),
+                attached: false,
+                func_dirs: HashMap::new(),
+                borrowed: None,
+            });
         }
     }
 

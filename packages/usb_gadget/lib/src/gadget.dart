@@ -204,6 +204,48 @@ final class Gadget({
     return registered;
   }
 
+  /// Binds this definition to [udc] (by default the system's only or first
+  /// controller) in place of the existing gadget [name], such as Android's
+  /// `g1`, for kernels that refuse another gadget: Android's 4.14 and 4.19
+  /// fail with `ENOMEM`.
+  ///
+  /// [remove] gives that gadget back as it was, bound again if it was. Its
+  /// original state is kept in the file [backup] until then: if this process
+  /// is killed, [restoreBorrowed] gives it back, as does the next [borrow].
+  ///
+  /// The system must leave the gadget alone meanwhile. Throws an
+  /// `invalidInput` [GadgetException] with [osDescriptor], [webUsb], or fewer
+  /// [configs] than the gadget has.
+  Future<RegisteredGadget> borrow(
+    String name, {
+    required String backup,
+    Udc? udc,
+  }) async {
+    if (_registration != null) {
+      throw StateError('the gadget is already registered; remove() it first');
+    }
+    await ensureInitialized();
+    udc ??= await defaultUdc();
+    final registered = _registration = RegisteredGadget._(
+      await rust.borrowGadget(spec: _spec(), name: name, backup: backup),
+      this,
+    );
+    try {
+      await registered.bind(udc);
+    } catch (_) {
+      await registered.remove();
+      rethrow;
+    }
+    return registered;
+  }
+
+  /// Gives back the gadget that a process killed since [borrow]ed with the
+  /// file [backup]. Returns whether there was one.
+  static Future<bool> restoreBorrowed(String backup) async {
+    await ensureInitialized();
+    return rust.restoreBorrowedGadget(backup: backup);
+  }
+
   RegisteredGadget? _registration;
   Udc? _udc;
 
@@ -213,7 +255,8 @@ final class Gadget({
   /// The controller the gadget is bound to, if any.
   Udc? get udc => _udc;
 
-  /// Unbinds the gadget and removes it from configfs, if registered.
+  /// Unbinds the gadget and removes it from configfs, if registered, or
+  /// gives it back if it was [borrow]ed.
   Future<void> remove() async => _registration?.remove();
 
   rust.GadgetSpec _spec() => rust.GadgetSpec(
