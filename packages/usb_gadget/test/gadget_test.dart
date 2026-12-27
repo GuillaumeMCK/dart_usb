@@ -471,6 +471,37 @@ void main() async {
       expect(await Gadget.restoreBorrowed(backup), isFalse);
     });
 
+    test('is given back if it had no configuration', () async {
+      final g1 = Directory('/sys/kernel/config/usb_gadget/g1')..createSync();
+      addTearDown(() async {
+        for (final gadget in await RegisteredGadget.all()) {
+          if (gadget.name == 'g1') await gadget.remove();
+        }
+      });
+      List<FileSystemEntity> entries(String name) =>
+          Directory('${g1.path}/$name').listSync();
+
+      // Twice: what the first leaves would be in the way of the second.
+      for (var i = 0; i < 2; i++) {
+        final echo = _Echo();
+        final gadget = Gadget(
+          id: _id,
+          configs: [
+            Config(description: 'Test', functions: [echo]),
+          ],
+        );
+        addTearDown(gadget.remove);
+        await gadget.borrow('g1', backup: backup, udc: udc);
+        await echo.awaitState(.enabled, timeout: const Duration(seconds: 10));
+        expect(entries('configs'), hasLength(1));
+
+        await gadget.remove();
+        expect(entries('configs'), isEmpty);
+        expect(entries('functions'), isEmpty);
+        expect(File(backup).existsSync(), isFalse);
+      }
+    });
+
     test('is left as it was if it cannot be borrowed', () async {
       final g1 = _androidGadget(udc!);
       final gadget = Gadget(
