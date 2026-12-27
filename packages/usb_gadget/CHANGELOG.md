@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog],
 and this project adheres to [Semantic Versioning].
 
-## Unreleased
+## 2.1.1
 ### Fixed
 - `Gadget.borrow()` gives back a gadget that had fewer configurations than
   the borrower. Those it added kept their functions, so removing them failed
