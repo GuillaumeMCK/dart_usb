@@ -75,7 +75,8 @@ impl Borrowed {
         Ok(borrowed)
     }
 
-    /// Unbinds the gadget and unlinks the functions of its configurations.
+    /// Unbinds the gadget and unlinks the functions of its configurations,
+    /// those the borrower created included.
     fn clear(&self) -> Result<()> {
         unbind(&self.dir)?;
         for record in &self.records {
@@ -83,6 +84,14 @@ impl Borrowed {
                 Record::Config(path) => {
                     for (link, _) in links(&self.dir.join(path))? {
                         fs::remove_file(link)?;
+                    }
+                }
+                Record::Created(path) if path.parent() == Some(Path::new("configs")) => {
+                    let config = self.dir.join(path);
+                    if config.exists() {
+                        for (link, _) in links(&config)? {
+                            fs::remove_file(link)?;
+                        }
                     }
                 }
                 Record::Attr(path, _) if path.ends_with("use") => write(&self.dir.join(path), "0")?,
@@ -443,6 +452,24 @@ mod tests {
         assert!(restore(fake.backup()).unwrap());
         fake.assert_original();
         assert!(!restore(fake.backup()).unwrap());
+    }
+
+    #[test]
+    fn gives_back_a_gadget_without_configurations() {
+        let fake = Fake::new("no-config");
+        let dir = fake.dir();
+        fs::remove_dir_all(dir.join("configs/b.1")).unwrap();
+        fs::write(dir.join("UDC"), "\n").unwrap();
+        let created = vec!["functions/hid.ours".into(), "configs/c.1".into()];
+        let borrowed = Borrowed::new(&dir, &fake.backup(), created).unwrap();
+        fs::create_dir(dir.join("functions/hid.ours")).unwrap();
+        fs::create_dir(dir.join("configs/c.1")).unwrap();
+        symlink(dir.join("functions/hid.ours"), dir.join("configs/c.1/hid.ours")).unwrap();
+
+        borrowed.give_back().unwrap();
+        assert!(subdirs(&dir.join("configs")).unwrap().is_empty());
+        assert!(!dir.join("functions/hid.ours").exists());
+        assert!(!fake.backup().exists());
     }
 
     #[test]
